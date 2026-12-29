@@ -20,13 +20,15 @@ export function Sparkline({ values, color, height = 28 }: Props) {
     const ctx = canvas.getContext("2d")!;
     ctx.scale(dpr, dpr);
     ctx.clearRect(0, 0, w, height);
+    // Canvas can't resolve var(--x), so read the color back from the element's style.
+    const resolved = getComputedStyle(canvas).color;
 
     const step = w / (values.length - 1);
     const y = (v: number) => height - 2 - Math.min(1, Math.max(0, v)) * (height - 4);
 
     ctx.beginPath();
     values.forEach((v, i) => (i ? ctx.lineTo(i * step, y(v)) : ctx.moveTo(0, y(v))));
-    ctx.strokeStyle = color;
+    ctx.strokeStyle = resolved;
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
@@ -34,10 +36,10 @@ export function Sparkline({ values, color, height = 28 }: Props) {
     ctx.lineTo(0, height);
     ctx.closePath();
     ctx.globalAlpha = 0.18;
-    ctx.fillStyle = color;
+    ctx.fillStyle = resolved;
     ctx.fill();
   }, [values, color, height]);
 
   if (values.length < 2) return null;
-  return <canvas ref={ref} className="sparkline" style={{ height }} aria-hidden="true" />;
+  return <canvas ref={ref} className="sparkline" style={{ height, color }} aria-hidden="true" />;
 }
