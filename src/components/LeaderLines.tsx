@@ -45,7 +45,8 @@ export function LeaderLines({ container, edges, health, focus, version }: Props)
         const x2 = b.left - base.left + root.scrollLeft;
         const y2 = b.top + b.height / 2 - base.top + root.scrollTop;
         const bend = Math.max(24, (x2 - x1) / 2);
-        const worst = health.get(e.from) === "down" || health.get(e.to) === "down" ? "down" : health.get(e.to) ?? "up";
+        const ends = [health.get(e.from), health.get(e.to)];
+        const worst = ends.includes("down") ? "down" : ends.includes("degraded") ? "degraded" : "up";
         next.push({
           key: `${e.from}->${e.to}`,
           d: `M ${x1} ${y1} C ${x1 + bend} ${y1}, ${x2 - bend} ${y2}, ${x2} ${y2}`,
